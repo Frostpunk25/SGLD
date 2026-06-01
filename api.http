@@ -1,0 +1,157 @@
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+### Registrar usuario ADMIN
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@example.com",
+  "password": "admin123",
+  "role": "ADMIN"
+}
+
+###
+
+### Registrar usuario OPERATOR
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "operator@example.com",
+  "password": "admin123",
+  "role": "OPERATOR"
+}
+
+###
+
+### Login ADMIN - copia el token de la respuesta
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@example.com",
+  "password": "admin123"
+}
+
+###
+
+### Login OPERATOR - copia el token de la respuesta
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "operator@example.com",
+  "password": "admin123"
+}
+
+###
+
+### Listar todos los productos (requiere token)
+GET {{baseUrl}}/api/products
+Authorization: Bearer
+
+###
+
+### Crear producto nuevo (solo ADMIN, pegar token y categoryId)
+POST {{baseUrl}}/api/products
+Authorization: Bearer
+Content-Type: {{contentType}}
+
+{
+  "name": "Laptop Dell",
+  "sku": "LAPTOP-001",
+  "stock": 100,
+  "minStock": 10,
+  "price": 799.99,
+  "categoryId": "pegar-category-id-aqui"
+}
+
+###
+
+### Obtener producto por ID (pegar token y product ID)
+GET {{baseUrl}}/api/products/pegar-product-id-aqui
+Authorization: Bearer
+
+###
+
+### Actualizar producto - stock y precio (solo ADMIN)
+PUT {{baseUrl}}/api/products/pegar-product-id-aqui
+Authorization: Bearer
+Content-Type: {{contentType}}
+
+{
+  "stock": 150,
+  "price": 899.99
+}
+
+###
+
+### Eliminar producto por ID (solo ADMIN)
+DELETE {{baseUrl}}/api/products/pegar-product-id-aqui
+Authorization: Bearer
+
+###
+
+### Reporte de productos con stock bajo (solo ADMIN)
+GET {{baseUrl}}/api/reports/low-stock
+Authorization: Bearer
+
+###
+
+### Crear orden con varios productos (requiere token)
+POST {{baseUrl}}/api/orders
+Authorization: Bearer
+Content-Type: {{contentType}}
+
+{
+  "items": [
+    {
+      "productId": "pegar-product-id-1",
+      "quantity": 5
+    },
+    {
+      "productId": "pegar-product-id-2",
+      "quantity": 2
+    }
+  ]
+}
+
+###
+
+### Listar todas las ordenes
+GET {{baseUrl}}/api/orders
+Authorization: Bearer
+
+###
+
+### Obtener orden por ID
+GET {{baseUrl}}/api/orders/pegar-order-id-aqui
+Authorization: Bearer
+
+###
+
+### Cambiar estado de orden a DESPACHADO
+PATCH {{baseUrl}}/api/orders/pegar-order-id-aqui/status
+Authorization: Bearer
+Content-Type: {{contentType}}
+
+{
+  "status": "DISPATCHED"
+}
+
+###
+
+### Cambiar estado de orden a CANCELADO (restaura stock)
+PATCH {{baseUrl}}/api/orders/pegar-order-id-aqui/status
+Authorization: Bearer
+Content-Type: {{contentType}}
+
+{
+  "status": "CANCELLED"
+}
+
+###
+
+### Health check - verificar que el servidor este activo
+GET {{baseUrl}}/health

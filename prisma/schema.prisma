@@ -1,0 +1,73 @@
+// StockFlow API - Prisma Schema
+// Base de datos: SQLite
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Modelo de Usuario
+model User {
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String
+  role     String
+  orders   Order[]
+
+  @@map("users")
+}
+
+// Modelo de Categoría
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  products  Product[]
+
+  @@map("categories")
+}
+
+// Modelo de Producto
+model Product {
+  id         String   @id @default(uuid())
+  name       String
+  sku        String   @unique
+  stock      Int
+  minStock   Int
+  price      Float
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@map("products")
+}
+
+// Modelo de Pedido
+model Order {
+  id          String    @id @default(uuid())
+  operatorId  String
+  status      String
+  createdAt   DateTime  @default(now())
+  operator    User      @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  orderItems  OrderItem[]
+
+  @@map("orders")
+}
+
+// Modelo de Detalle del Pedido
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  productId   String
+  quantity    Int
+  priceAtOrder Float
+
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, productId])
+  @@map("order_items")
+}
